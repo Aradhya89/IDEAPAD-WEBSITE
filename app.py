@@ -1,10 +1,9 @@
-# from flask import Flask , render_template , request
 from flask import Flask , render_template, request, redirect, session, url_for, send_file, after_this_request
 from authlib.integrations.flask_client import OAuth
-import pandas as pd
 import os
 import dotenv
 import psycopg2
+from zoneinfo import ZoneInfo
 import cloudinary.uploader
 import cloudinary 
 from psycopg2.pool import SimpleConnectionPool
@@ -56,7 +55,6 @@ cloudinary.config(
     api_key=os.getenv("CLOUDINARY_API_KEY"),
     api_secret=os.getenv("CLOUDINARY_API_SECRET")
 )
-
 
 
 class database:
@@ -286,7 +284,7 @@ google = oauth.register(
 #to prevent the user to access unautroised page without login
 @app.before_request
 def require_login():    
-    allowed_routes = ["login","home","googlelogin","callback","logout","static"]
+    allowed_routes = ["login","home","googlelogin","callback","logout","static","events"]
 
     if request.endpoint in allowed_routes:
         return
@@ -345,7 +343,55 @@ def callback():
     database.save_user(data) #save the data into the login user table
     return redirect(url_for("home"))
 
+@app.route("/events")
+def events():
 
+    conn = get_db()
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+
+        cur.execute("""
+            SELECT id, title, banner, date, time, description
+            FROM events
+            ORDER BY date ASC, time ASC
+        """)
+
+        event_data = cur.fetchall()
+
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+
+    for event in event_data:
+
+        event_datetime = datetime.combine(
+            event["date"],
+            event["time"]
+        ).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+
+        event["is_upcoming"] = event_datetime >= now
+
+        event["formated_date"] = event["date"].strftime("%d %b %Y")
+
+        event["formated_time"] = event["time"].strftime("%I:%M %p")
+
+    upcoming_count = sum(e["is_upcoming"] for e in event_data)
+    past_count = len(event_data) - upcoming_count
+
+    # Upcoming first, followed by completed events
+    event_data.sort(
+        key=lambda e: (
+            not e["is_upcoming"],
+            e["date"],
+            e["time"]
+        )
+    )
+
+    return render_template(
+        "events.html",
+        events=event_data,
+        upcoming_count=upcoming_count,
+        past_count=past_count,
+        user=session.get("userdata")
+    )
 #event registration form 
 @app.route("/registration/hack/<int:event_id>")
 def eventform(event_id):

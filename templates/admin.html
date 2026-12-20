@@ -1,104 +1,297 @@
 <!DOCTYPE html>
-<html lang="en"> 
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN PANEL</title>
+    <title>Admin Panel</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background-color: grey;
-            color: white;
-
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
         }
 
-        .button {
-            background-color: aqua;
-            padding: 10px;
-            margin: 10px;
-            border-radius: 20px;
-            color: black;
-            border-bottom: 2px white solid;
-        }
-
-        main {
+        /* Navbar */
+        nav {
+            background: white;
+            padding: 15px 5%;
             display: flex;
-            justify-content: space-around;
-            gap: 30px;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
         }
 
-        #underproduction {
-            background-color: rgb(235, 183, 183);
-            cursor:not-allowed;
+        nav h2 {
+            font-size: 22px;
         }
 
-        .element {
+        nav a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 20px;
+        }
+
+        /* Main content */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #666;
+        }
+
+        /* Cards */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            min-width: 0;
         }
-        .dropdownbox {
-            background-color: aqua;
-            padding:10px;
-            border-radius: 10px;
-            display: flex; flex-direction: column; gap:5px;
+
+        .card h3 {
+            font-size: 19px;
+            margin-bottom: 10px;
         }
-        .item {
-            background-color: rgb(167, 202, 255);
-            padding: 4px;
-            border-radius: 10px;
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
         }
-        .hidden {
+
+        .card a,
+        .card button {
+            display: inline-block;
+            width: fit-content;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .card a:hover,
+        .card button:hover {
+            background: #1d4ed8;
+        }
+
+        .card button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        /* Registration dropdown */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
             display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            border-top: 1px solid #ddd;
+            padding-top: 12px;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-menu a {
+            width: 100%;
+            background: #f1f1f1;
+            color: #222;
+        }
+
+        .dropdown-menu a:hover {
+            background: #e5e5e5;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #666;
+            font-size: 14px;
+            margin-top: 50px;
+        }
+
+        /* Tablet */
+        @media (max-width: 850px) {
+            .card-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 550px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            nav h2 {
+                font-size: 19px;
+            }
+
+            nav .nav-links {
+                display: none;
+            }
+
+            .container {
+                margin: 25px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .card a,
+            .card button {
+                width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>
 
 <body>
-    
-    <main>
-        <div class="element">
-            <button id = "listbtn"  class="button" 
-                >Registration List</button>
-            
-            <div class = "dropdownbox hidden" id = "menu">
-                {% for data in event_data %}
-                <a class = "item" href = /admin/list/{{data.id}}>{{data.title}}</a>
-                {% endfor %}
+
+    <nav>
+        <h2>HackSaarthi</h2>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Admin Panel</h1>
+            <p>Manage events, registrations, attendance and reports.</p>
+        </div>
+
+        <div class="card-container">
+
+            <!-- Registration List -->
+            <div class="card dropdown">
+                <h3>Registration List</h3>
+                <p>View registered participants for your events.</p>
+
+                <button onclick="toggleDropdown()">
+                    View Events
+                </button>
+
+                <div class="dropdown-menu" id="eventMenu">
+                    {% for data in event_data %}
+                        <a href="/admin/list/{{ data.id }}">
+                            {{ data.title }}
+                        </a>
+                    {% else %}
+                        <p>No events available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Report Maker -->
+            <div class="card">
+                <h3>Report Maker</h3>
+                <p>Generate reports for your hackathon events.</p>
+
+                <p><strong>Password:</strong> IDEAPAD</p>
+
+                <a href="https://reportmakerip.up.railway.app/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open Report Maker
+                </a>
+            </div>
+
+            <!-- Team Formation -->
+            <div class="card">
+                <h3>Team Formation</h3>
+                <p>Manage participant teams for your events.</p>
+
+                <button disabled>
+                    Under Development
+                </button>
+            </div>
+
+            <!-- Attendance Sheet -->
+            <div class="card">
+                <h3>ManualAttendance Sheet</h3>
+                <p>Create and manage attendance sheets.</p>
+
+                <a href="https://attendencesheet.up.railway.app/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open Attendance Sheet
+                </a>
+            </div>
+
+            <!-- Host Hackathon -->
+            <div class="card">
+                <h3>Host a Hackathon</h3>
+                <p>Create and publish a new hackathon event.</p>
+
+                <a href="/admin/addevent">
+                    Create Event
+                </a>
             </div>
 
         </div>
-
-        <div class="element">
-            <button onclick = "window.open('https://reportmakerip.up.railway.app/','_blank')" class = "button">Report Maker</button>
-            password = "IDEAPAD"
-        </div>
-
-        <div class="element">
-            <button onclick="window.location.href='/admin/team'" class="button" disabled id="underproduction"> Team Formation</button>
-                        Under Development
-        </div>
-        <div class="element">
-            <button onclick = "window.open('https://attendencesheet.up.railway.app/','_blank')" class = "button"> Attendence Sheet</button>
-        </div>
-
-        <div class = "element">
-            <button onclick="window.location.href='/admin/addevent'" class = "button"> Host an Hackathon </button>
-        </div>
-
-
     </main>
-    <script>
-    const button = document.getElementById('listbtn');
-    const menu = document.getElementById('menu');
 
-    button.addEventListener('click', () => {
-        menu.classList.toggle('hidden');
-    });
-</script>
-    
+    <footer>
+        © 2026 HackSaarthi. All rights reserved.
+    </footer>
+
+    <script>
+        function toggleDropdown() {
+            document.getElementById("eventMenu").classList.toggle("show");
+        }
+    </script>
 
 </body>
-
-
 </html>

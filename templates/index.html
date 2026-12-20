@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IDEAPAD Hackathon</title>
+    <title>HackSaarthi</title>
 
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
@@ -150,7 +150,7 @@
             <nav
                 class="max-w-6xl mx-auto glass-nav rounded-full px-6 py-2 md:py-3 flex items-center justify-between shadow-lg relative">
                 <a href="https://ideapad-website.onrender.com" id="nav-logo-link" class="flex items-center gap-2">
-                    <img src="https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/uploads/a8b9b116-1d12-4d85-92af-af6d78711844/1783185929429-dd3519f9/ideapadlogo.png"
+                    <img src="https://res.cloudinary.com/dehzenar0/image/upload/c_crop,g_north_west,h_324,w_2024,x_81,y_146/HackSaarthi_Tech_Logo_waugdd.png"
                         alt="IDEAPAD Logo" class="h-7 md:h-10">
                 </a>
 
@@ -254,7 +254,8 @@
         </header>
 
 
-        <main class="relative z-10">
+        <main class="relative z-10 pt-08 md:pt-08">
+                <!-- <main class="relative z-10 max-w-7xl mx-auto px-6 pt-40 md:pt-44 pb-16 md:pb-20"></main> -->
             <!-- Hero Section -->
             <!-- Background Glow -->
             <div class="absolute inset-0 pointer-events-none ">
@@ -287,16 +288,15 @@
                             <span
                                 class="text-[10px] font-bold text-red-500 uppercase tracking-widest flex items-center gap-2">
                                 <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                                Innovation Every Friday
+                                Campus Hackathons Website 
                             </span>
                         </div>
                         <h1
                             class="text-4xl md:text-7xl lg:text-6xl xl:text-8xl font-black font-manrope tracking-tighter leading-[1] mb-6 md:mb-8 fade-in-slow">
-                            IDEAPAD <br />
+                            HACK <br />
                             <span
-                                class="text-transparent bg-clip-text bg-gradient-to-r from-[#ef233c] to-white">HACKATHON</span>
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-[#ef233c] to-white">SAARTHI</span>
                             <br />
-                            <!-- <span class="text-zinc-800 opacity-50">SOLOQON</span> -->
                         </h1>
                         <p class="text-base md:text-xl text-zinc-400 max-w-lg mb-8 md:mb-12 font-light leading-relaxed">
                             The proving ground for visionaries to bridge imagination and implementation.
@@ -432,10 +432,10 @@
     <div
         class="group p-3 sm:p-5 md:p-8 border border-white/5 glass-nav rounded-xl md:rounded-3xl hover:border-[#ef233c]/50 transition-all">
         <p class="text-zinc-500 text-[8px] sm:text-[10px] font-bold uppercase tracking-wide md:tracking-widest mb-3">
-            Ideas Selected
+            Users
         </p>
         <h3 class="text-2xl sm:text-3xl md:text-5xl font-black font-manrope text-white transition-colors">
-            15
+            300+
         </h3>
     </div>
 </div>
@@ -468,7 +468,7 @@
                                 <p class="text-[9px] font-bold text-[#ef233c] uppercase tracking-widest mb-2">{{event.formated_date }}</p>
                                 <h4 class="text-lg font-bold mb-3 font-manrope">{{ event.title }} </h4>
                                 <p class="text-zinc-500 text-xs mb-6 line-clamp-2">{{ event.description }}</p>
-                                <button id="part-2-btn" onclick="window.location.href='/registration/hack/{{event_data[1].id}}'"
+                                <button id="part-2-btn" onclick="window.location.href='/registration/hack/{{ event.id }}'"
                                     class="w-full py-4 border border-[#ef233c]/30 rounded-xl text-[9px] font-bold uppercase tracking-widest bg-[#ef233c]/5 hover:bg-[#ef233c]/10 transition-all text-[#ef233c]">Participate</button>
                             </div>
                         </div>
@@ -485,6 +485,7 @@
                                 <p class="text-xs text-zinc-500">Browse our complete history and future schedule.</p>
                             </div>
                             <button id="view-all-box-btn"
+                            onclick="window.location.href='/events'"
                                 class="px-10 py-4 bg-white/5 border border-white/10 hover:border-[#ef233c] hover:text-[#ef233c] transition-all rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap">View
                                 All Events</button>
                         </div>
@@ -557,9 +558,9 @@
         <footer class="bg-black pt-20 pb-12 px-6 relative">
             <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
                 <div class="md:col-span-2">
-                    <img src="https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/uploads/a8b9b116-1d12-4d85-92af-af6d78711844/1783185929429-dd3519f9/ideapadlogo.png"
+                    <img src="https://res.cloudinary.com/dehzenar0/image/upload/c_crop,g_north_west,h_324,w_2024,x_81,y_146/HackSaarthi_Tech_Logo_waugdd.png"
                         alt="IDEAPAD Logo" class="h-10 mb-6">
-                    <p class="text-zinc-500 text-xs max-w-sm leading-relaxed mb-6">A Business Incubator of ITM Universe</p>
+                    <p class="text-zinc-500 text-xs max-w-sm leading-relaxed mb-6">A Campus Hackathon Manager</p>
                     <div class="flex gap-4">
                         <a href="#" id="f-fb"
                             class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-zinc-500 hover:text-[#ef233c] hover:bg-white/10 transition-all"><iconify-icon
@@ -593,7 +594,7 @@
 
             <div
                 class="max-w-7xl mx-auto pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-[9px] uppercase tracking-widest text-zinc-600">&copy; 2026 IDEAPAD HACKATHON. All rights
+                <p class="text-[9px] uppercase tracking-widest text-zinc-600">&copy; 2026 HACK SAARTHI. All rights
                     reserved.</p>
                 <div class="flex gap-6">
                     <a href="#" id="p-1"

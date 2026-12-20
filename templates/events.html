@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - HackSaarthi</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/output.css') }}">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent-red: #ef233c;
+            --accent-blue: #0b5394;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #090909;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .font-manrope {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .font-inter {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .event-card {
+            background: rgba(18, 18, 18, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: all 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(11, 83, 148, 0.7);
+            box-shadow: 0 15px 40px rgba(11, 83, 148, 0.12);
+        }
+
+        .event-card:hover .event-arrow {
+            transform: translateX(5px);
+        }
+
+        .event-arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .register-btn {
+            background: linear-gradient(110deg, #ef233c, #c91832);
+            transition: all 0.3s ease;
+        }
+
+        .register-btn:hover {
+            box-shadow: 0 0 20px rgba(239, 35, 60, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: rgba(11, 83, 148, 0.25);
+            border-color: #0b5394;
+            color: white;
+        }
+
+        .event-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 12px;
+            transition: transform 0.5s ease;
+        }
+
+        .event-card:hover .event-image {
+            transform: scale(1.04);
+        }
+
+        .event-image-wrapper {
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            background: #181818;
+        }
+
+        @keyframes animStar {
+            from {
+                transform: translateY(0px);
+            }
+            to {
+                transform: translateY(-2000px);
+            }
+        }
+
+        .stars-1 {
+            box-shadow:
+                234px 124px #fff,
+                654px 345px #fff,
+                876px 12px #fff,
+                1200px 800px #fff,
+                400px 1500px #fff,
+                1800px 200px #fff,
+                100px 1000px #fff,
+                900px 1900px #fff,
+                500px 600px #fff,
+                1400px 100px #fff,
+                300px 400px #fff,
+                1600px 1200px #fff;
+        }
+
+        .glass-nav {
+            background: rgba(32, 30, 30, 0.404);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .hero-glow {
+            background: radial-gradient(circle at 50% 50%, rgba(241, 23, 48, 0.15) 5%, transparent 70%);
+        }
+
+        @keyframes slideLoop {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .carousel-track {
+            display: flex;
+            width: max-content;
+            animation: slideLoop 30s linear infinite;
+        }
+
+        .carousel-track:hover {
+            animation-play-state: paused;
+        }
+
+        .fade-in-slow {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .dropdown-visible {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            pointer-events: auto !important;
+        }
+
+        #mobile-menu {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-white font-inter relative overflow-x-hidden">
+
+    <div class="min-h-screen bg-black/50 text-white font-inter relative overflow-x-hidden">
+
+        <!-- Global Background -->
+        <div class="fixed inset-0 z-0 pointer-events-none">
+
+            <div class="absolute top-0 left-0 w-[1px] h-[1px] bg-transparent stars-1 animate-[animStar_60s_linear_infinite]"></div>
+
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-red-600/5 rounded-full blur-[140px]"></div>
+
+        </div>
+
+        <div class="absolute top-0 left-0 w-[1px] h-[1px] bg-transparent stars-1 animate-[animStar_50s_linear_infinite]"></div>
+
+        <!-- Top Gradient -->
+        <div class="fixed inset-x-0 top-0 h-8 bg-gradient-to-b from-black via-black/40 to-transparent pointer-events-none z-50"></div>
+
+        <!-- Navbar -->
+        <header class="fixed top-4 md:top-6 left-0 w-full z-50 px-4 md:px-6">
+
+            <nav class="max-w-6xl mx-auto glass-nav rounded-full px-6 py-2 md:py-3 flex items-center justify-between shadow-lg relative">
+
+                <a href="https://ideapad-website.onrender.com" id="nav-logo-link" class="flex items-center gap-2">
+                    <img src="https://res.cloudinary.com/dehzenar0/image/upload/c_crop,g_north_west,h_324,w_2024,x_81,y_146/HackSaarthi_Tech_Logo_waugdd.png"
+                        alt="HackSaarthi Logo" class="h-7 md:h-10">
+                </a>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="/#" class="text-xs font-semibold tracking-widest hover:text-[#ef233c] transition-all duration-300">HOME</a>
+                    <a href="#event" class="text-xs font-semibold tracking-widest hover:text-[#ef233c] transition-all duration-300">EVENTS</a>
+                </div>
+
+                <div class="flex items-center gap-4 md:gap-6">
+
+                    {% if user %}
+
+                    <button id="user-avatar-btn" onclick="toggleProfile()"
+                        class="group flex items-center gap-3 bg-white/5 border border-white/10 p-1 pr-1 md:pr-4 rounded-full hover:bg-white/10 transition-all">
+
+                        <div class="w-7 h-7 md:w-8 md:h-8 rounded-full overflow-hidden shadow-md ring-2 ring-white/20 ring-offset-2 ring-offset-slate-900 hover:ring-white/50 transition-all duration-300 cursor-pointer">
+                            <img src="{{ user.picture }}" alt="Profile" class="w-full h-full object-cover">
+                        </div>
+
+                        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-zinc-400 group-hover:text-white">
+                            DASHBOARD
+                        </span>
+                    </button>
+
+                    {% else %}
+
+                    <a href="{{ url_for('login') }}"
+                        class="group flex items-center gap-3 bg-white/5 border border-white/10 p-1 pr-1 md:pr-4 rounded-full hover:bg-white/10 transition-all">
+
+                        <div class="w-7 h-7 md:w-8 md:h-8 flex items-center justify-center">
+                            <iconify-icon icon="lucide:log-in" class="text-lg text-zinc-400 group-hover:text-white transition-colors duration-300"></iconify-icon>
+                        </div>
+
+                        <span class="hidden sm:inline text-[10px] font-bold tracking-widest text-zinc-400 group-hover:text-white">
+                            LOGIN
+                        </span>
+                    </a>
+
+                    {% endif %}
+
+                    {% if user %}
+                    <!-- Profile Dropdown -->
+                    <div id="profile-dropdown"
+                        class="absolute top-14 right-0 w-72 bg-zinc-950/95 border border-white/10 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl opacity-0 -translate-y-4 pointer-events-none transition-all duration-300 z-50">
+
+                        <div class="mb-6">
+                            <p class="text-[10px] font-bold text-[#ef233c] uppercase tracking-[0.2em] mb-1">
+                                Account Option
+                            </p>
+
+                            <h4 class="text-lg font-bold font-manrope">{{ user.name }}</h4>
+                            <p class="text-xs text-zinc-500">{{ user.email }}</p>
+                        </div>
+
+                        <button id="logout-btn" onclick="window.location.href='/logout'"
+                            class="w-full py-3 bg-white/5 hover:bg-red-600/20 text-xs font-bold uppercase tracking-widest rounded-xl border border-white/10 hover:border-red-600 transition-all text-zinc-300 hover:text-red-500 flex items-center justify-center gap-2">
+
+                            <iconify-icon icon="lucide:log-out"></iconify-icon>
+                            Logout
+                        </button>
+
+                    </div>
+                    {% endif %}
+
+                    <!-- Hamburger -->
+                    <button id="menu-toggle" onclick="toggleMenu()" class="md:hidden p-1 justify-center text-white">
+                        <iconify-icon icon="lucide:menu" class="text-2xl"></iconify-icon>
+                    </button>
+
+                </div>
+            </nav>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu"
+                class="fixed inset-0 bg-black/95 z-[-1] flex flex-col items-center justify-center gap-8 text-2xl font-bold font-manrope -translate-y-full md:hidden">
+
+                <a href="#" onclick="toggleMenu()" class="hover:text-[#ef233c]">HOME</a>
+                <a href="#event" onclick="toggleMenu()" class="hover:text-[#ef233c]">EVENTS</a>
+
+                {% if user %}
+                <a href="/logout" class="text-sm text-zinc-500">LOGOUT</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="text-sm text-zinc-500">LOGIN</a>
+                {% endif %}
+
+            </div>
+
+        </header>
+
+        <!-- Main Content -->
+        <main id="event" class="relative z-10 max-w-7xl mx-auto px-6 pt-40 md:pt-44 pb-16 md:pb-20">
+
+            <!-- Page Heading -->
+            <section class="fade-in mb-14">
+
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#0b5394]/40 bg-[#0b5394]/10 mb-6">
+
+                    <span class="w-2 h-2 rounded-full bg-[#ef233c]"></span>
+
+                    <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300">
+                        Explore Opportunities
+                    </span>
+
+                </div>
+
+                <h1 class="text-4xl md:text-6xl font-black font-manrope tracking-tight mb-5">
+                    Discover
+                    <span class="text-[#ef233c]">Events</span>
+                </h1>
+
+                <p class="text-zinc-400 max-w-xl text-sm md:text-base leading-relaxed">
+                    Explore hackathons, coding competitions and technical events. Find your next opportunity to learn, build and innovate.
+                </p>
+
+            </section>
+
+            <!-- Event Filters -->
+            <section class="flex flex-wrap items-center justify-between gap-5 mb-8">
+
+                <div>
+                    <h2 class="font-manrope font-bold text-xl">Upcoming Events</h2>
+
+                    <p class="text-xs text-zinc-500 mt-1">
+                        Find an event and start participating.
+                    </p>
+                </div>
+
+                <div class="flex gap-2 flex-wrap">
+
+                    <button onclick="filterEvents('all', this)"
+                        class="filter-btn active px-4 py-2 rounded-lg border border-white/10 text-xs text-zinc-400 transition-all">
+                        All
+                    </button>
+
+                    <button onclick="filterEvents('upcoming', this)"
+                        class="filter-btn px-4 py-2 rounded-lg border border-white/10 text-xs text-zinc-400 transition-all">
+                        Upcoming
+                    </button>
+
+                    <button onclick="filterEvents('completed', this)"
+                        class="filter-btn px-4 py-2 rounded-lg border border-white/10 text-xs text-zinc-400 transition-all">
+                        Completed
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Events Grid -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 fade-in">
+
+                {% for event in events %}
+
+                <article class="event-card event-item rounded-2xl p-6 flex flex-col"
+                    data-date="{{ event.date }}"
+                    data-id="{{ event.id }}">
+
+                    <!-- Event Image -->
+                    <div class="event-image-wrapper">
+
+                        {% if event.banner %}
+
+                        <img src="{{ event.banner }}" alt="{{ event.title }}" class="event-image" loading="lazy">
+
+                        {% else %}
+
+                        <div class="event-image flex items-center justify-center">
+                            <iconify-icon icon="lucide:image" class="text-5xl text-zinc-600"></iconify-icon>
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Event Header -->
+                    <div class="flex items-center justify-between mb-6">
+
+                        <span class="text-[10px] uppercase tracking-widest font-bold text-blue-400 bg-blue-500/10 px-3 py-1.5 rounded-full">
+                            {{ event.category|default('Hackathon') }}
+                        </span>
+
+                        <span class="event-status text-[10px] uppercase tracking-widest font-bold">
+                            Upcoming
+                        </span>
+
+                    </div>
+
+                    <!-- Event Details -->
+                    <h3 class="font-manrope text-xl font-bold mb-3">
+                        {{ event.title }}
+                    </h3>
+
+                    <p class="text-sm text-zinc-400 leading-relaxed mb-7 flex-grow">
+                        {{ event.description }}
+                    </p>
+
+                    <!-- Date and Venue -->
+                    <div class="space-y-3 border-t border-white/10 pt-5 mb-6">
+
+                        <div class="flex items-center gap-3 text-xs text-zinc-400">
+                            <iconify-icon icon="lucide:calendar" class="text-[#ef233c] text-lg"></iconify-icon>
+                            {{ event.date }}
+                        </div>
+
+                        <div class="flex items-center gap-3 text-xs text-zinc-400">
+                            <iconify-icon icon="lucide:map-pin" class="text-blue-400 text-lg"></iconify-icon>
+                            {{ event.venue|default('To be announced') }}
+                        </div>
+
+                    </div>
+
+                    <!-- Registration Button -->
+                    <a href="/registration/hack/{{ event.id }}"
+                        class="register-btn event-register-btn w-full rounded-xl py-3.5 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-widest">
+
+                        <span class="register-text">Register Now</span>
+
+                        <iconify-icon icon="lucide:arrow-up-right" class="text-lg event-arrow register-icon"></iconify-icon>
+
+                    </a>
+
+                </article>
+
+                {% else %}
+
+                <!-- Empty State -->
+                <div class="col-span-full text-center py-20 rounded-2xl border border-white/10 bg-white/[0.02]">
+
+                    <iconify-icon icon="lucide:calendar-x" class="text-5xl text-zinc-600 mb-5"></iconify-icon>
+
+                    <h3 class="font-manrope text-xl font-bold mb-2">
+                        No Events Available
+                    </h3>
+
+                    <p class="text-sm text-zinc-500">
+                        New events will appear here. Stay tuned!
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="relative z-10 border-t border-white/10 mt-16">
+
+            <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+
+                <p class="text-xs text-zinc-600">
+                    © 2026 HackSaarthi. All rights reserved.
+                </p>
+
+                <p class="text-xs text-zinc-600">
+                    Built for innovators.
+                </p>
+
+            </div>
+
+        </footer>
+
+    </div>
+
+    <!-- Filter and Status Script -->
+    <script>
+
+        // Automatically calculate event status
+        function updateEventStatuses() {
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            document.querySelectorAll('.event-item').forEach(card => {
+
+                const dateString = card.dataset.date;
+
+                if (!dateString) return;
+
+                // Expecting YYYY-MM-DD
+                const parts = dateString.substring(0, 10).split('-');
+
+                if (parts.length !== 3) return;
+
+                const [year, month, day] = parts.map(Number);
+
+                const eventDate = new Date(year, month - 1, day);
+
+                // Validate date
+                if (
+                    eventDate.getFullYear() !== year ||
+                    eventDate.getMonth() !== month - 1 ||
+                    eventDate.getDate() !== day
+                ) return;
+
+                const statusElement = card.querySelector('.event-status');
+                const registerBtn = card.querySelector('.event-register-btn');
+                const registerText = card.querySelector('.register-text');
+                const registerIcon = card.querySelector('.register-icon');
+
+                if (eventDate < today) {
+
+                    // Completed Event
+                    card.dataset.status = 'completed';
+
+                    statusElement.textContent = 'Completed';
+                    statusElement.classList.remove('text-green-400');
+                    statusElement.classList.add('text-zinc-500');
+
+                    // Disable registration
+                    registerText.textContent = 'Registration Closed';
+
+                    registerBtn.removeAttribute('href');
+                    registerBtn.setAttribute('aria-disabled', 'true');
+                    registerBtn.setAttribute('tabindex', '-1');
+
+                    registerBtn.classList.remove('register-btn');
+                    registerBtn.classList.add(
+                        'bg-zinc-800',
+                        'text-zinc-500',
+                        'cursor-not-allowed',
+                        'pointer-events-none'
+                    );
+
+                    // Remove arrow icon
+                    registerIcon.style.display = 'none';
+
+                } else {
+
+                    // Upcoming Event
+                    card.dataset.status = 'upcoming';
+
+                    statusElement.textContent = 'Upcoming';
+                    statusElement.classList.remove('text-zinc-500');
+                    statusElement.classList.add('text-green-400');
+
+                    // Enable registration
+                    registerText.textContent = 'Register Now';
+
+                    registerBtn.href = `/registration/hack/${card.dataset.id}`;
+                    registerBtn.removeAttribute('aria-disabled');
+                    registerBtn.removeAttribute('tabindex');
+
+                    registerBtn.classList.remove(
+                        'bg-zinc-800',
+                        'text-zinc-500',
+                        'cursor-not-allowed',
+                        'pointer-events-none'
+                    );
+
+                    registerBtn.classList.add('register-btn');
+
+                    registerIcon.style.display = 'inline-block';
+
+                }
+
+            });
+
+        }
+
+
+        // Filter Events
+        function filterEvents(status, button) {
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            button.classList.add('active');
+
+            document.querySelectorAll('.event-item').forEach(card => {
+
+                const eventStatus = card.dataset.status;
+
+                if (status === 'all' || eventStatus === status) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+
+            });
+
+        }
+
+
+        // Profile Dropdown
+        function toggleProfile() {
+            document.getElementById('profile-dropdown').classList.toggle('dropdown-visible');
+        }
+
+
+        // Mobile Menu
+        function toggleMenu() {
+
+            const menu = document.getElementById('mobile-menu');
+
+            menu.classList.toggle('-translate-y-full');
+            menu.classList.toggle('translate-y-0');
+
+        }
+
+
+        // Run when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            updateEventStatuses();
+        });
+
+    </script>
+
+</body>
+</html>
