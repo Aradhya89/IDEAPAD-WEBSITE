@@ -99,7 +99,7 @@
     <header class="absolute top-6 left-0 w-full z-50 px-6">
         <div class="max-w-6xl mx-auto flex justify-center md:justify-start">
             <a href="/" class="flex items-center gap-2">
-                <img src="https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/uploads/a8b9b116-1d12-4d85-92af-af6d78711844/1783185929429-dd3519f9/ideapadlogo.png"
+                <img src="https://res.cloudinary.com/dehzenar0/image/upload/c_crop,g_north_west,h_324,w_2024,x_81,y_146/HackSaarthi_Tech_Logo_waugdd.png"
                     alt="IDEAPAD Logo" class="h-8 md:h-10 opacity-70 hover:opacity-100 transition-opacity duration-300">
             </a>
         </div>
@@ -127,7 +127,12 @@
                     <h2 class="text-3xl md:text-4xl font-black font-manrope tracking-tighter mb-2">Event Registration
                     </h2>
                     <p class="text-xs text-zinc-400 font-light">Join the proving ground for visionaries.</p>
+
                 </div>
+                                    <p class="text-red-500 text-xl font-bold mb-3 ">
+    Event Name: <span class="text-blue-300">{{event_data.title}}</span>
+</p>
+                
 
                 <form id="form" class="space-y-5">
 
@@ -236,6 +241,13 @@
                             required readonly
                             class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#ef233c] focus:bg-white/10 transition-all">
                     </div>
+
+                        <input
+                            type="hidden"
+                            id="event_id"
+                            name="event_id"
+                            value="{{ event_data.id }}"
+                        >
 
                     <!-- Submit Button -->
                     <div class="pt-4">

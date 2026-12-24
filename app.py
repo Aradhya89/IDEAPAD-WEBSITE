@@ -1,14 +1,20 @@
-# from flask import Flask , render_template , request
-from flask import Flask , render_template, request, redirect, session, url_for
+from flask import Flask , render_template, request, redirect, session, url_for, send_file, after_this_request
 from authlib.integrations.flask_client import OAuth
-# import pandas as pd
 import os
 import dotenv
 import psycopg2
+from zoneinfo import ZoneInfo
+import cloudinary.uploader
+import cloudinary 
 from psycopg2.pool import SimpleConnectionPool
 from flask import g
 from psycopg2.extras import RealDictCursor
 from functools import wraps
+from datetime import datetime
+import tempfile
+from word2pdf import convert
+from docxtpl import DocxTemplate
+import shutil
 
 
 
@@ -44,40 +50,33 @@ def close_db(exception):
         db_pool.putconn(conn)
 
 
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET")
+)
 
 
 class database:
-    
-    #to create the user login table
+
     @staticmethod
-    def user_table():
+    def addevent(data):
         conn = get_db()
 
-        with conn.cursor() as cur:
+        with conn.cursor( ) as cur:
 
             cur.execute("""
-                            CREATE TABLE if not exists users (
-    email VARCHAR(255) PRIMARY KEY,
-
-    google_id VARCHAR(50) UNIQUE NOT NULL,
-
-    full_name VARCHAR(255) NOT NULL,
-    first_name VARCHAR(100),
-    last_name VARCHAR(100),
-
-    profile_picture TEXT,
-
-    email_verified BOOLEAN DEFAULT FALSE,
-
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-
-    last_login TIMESTAMPTZ DEFAULT NOW())
-
-            """)
-
+                        insert into events (title, description, time, date, banner)
+                        values
+                        (%s,%s,%s,%s,%s)
+                        """,(data['title'],
+                             data['description'],
+                             data['time'],
+                             data['date'],
+                             data['banner']))
+        
         conn.commit()
-
-
+            
     #to save the google login data
     @staticmethod
     def save_user(user):
@@ -121,35 +120,18 @@ class database:
             ))
 
         conn.commit()
-
-    #to create the hackathon registration table
+    
+    
     @staticmethod
-    def registration_table():
+    def attendencesheet(id):
         conn = get_db()
-
-        with conn.cursor() as cur:
-            cur.execute("""
-            CREATE TABLE IF NOT EXISTS registrations(
-
-                email VARCHAR(255) PRIMARY KEY,
-
-                full_name VARCHAR(255) NOT NULL,
-                rollno VARCHAR(50) NOT NULL,
-                batch VARCHAR(30) NOT NULL,
-                branch VARCHAR(100) NOT NULL,
-
-                registered_at TIMESTAMPTZ DEFAULT NOW(),
-                updated_at TIMESTAMPTZ DEFAULT NOW(),
-
-                FOREIGN KEY(email)
-                REFERENCES users(email)
-                ON DELETE CASCADE
-
-            );
-            """)
-
-        conn.commit()
-        
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute('''
+                        Select full_name as "Name", rollno as "RollNo" from event_registrations where event_id = %s order by "Name" Asc;
+                        ''',(id,))
+            return cur.fetchall()
+            
+            
     #to save the registration form data
     @staticmethod
     def save_registration(data):
@@ -160,8 +142,8 @@ class database:
 
             cur.execute("""
 
-            INSERT INTO registrations(
-
+            INSERT INTO event_registrations(
+                event_id,
                 email,
                 full_name,
                 rollno,
@@ -170,12 +152,11 @@ class database:
 
             )
 
-            VALUES(%s,%s,%s,%s,%s)
+            VALUES(%s,%s,%s,%s,%s,%s)
 
-            ON CONFLICT(email)
+            ON CONFLICT(email,event_id)
 
             DO UPDATE SET
-
                 full_name = EXCLUDED.full_name,
                 rollno = EXCLUDED.rollno,
                 batch = EXCLUDED.batch,
@@ -183,7 +164,7 @@ class database:
                 updated_at = NOW();
 
             """,(
-
+                data["event_id"],
                 data["email"],
                 data["name"],
                 data["rollno"],
@@ -195,7 +176,7 @@ class database:
         
     #get the user registration data
     @staticmethod
-    def get_registration(email):
+    def get_registration(email,id):
 
         conn = get_db()
 
@@ -204,16 +185,16 @@ class database:
             cur.execute("""
 
             SELECT *
-            FROM registrations
-            WHERE email=%s
+            FROM event_registrations
+            WHERE email=%s and event_id =%s
 
-            """,(email,))
+            """,(email,id))
 
             return cur.fetchone()
     
     # ADMIN - to get all the data of participants
     @staticmethod
-    def get_all_registrations():
+    def get_event_registrations(id):
 
         conn = get_db()
 
@@ -226,45 +207,65 @@ class database:
                     u.profile_picture,
                     u.last_login
 
-                FROM registrations r
+                FROM event_registrations r
+                
 
                 JOIN users u
                 ON r.email=u.email
+                where event_id = %s
 
                 ORDER BY updated_at DESC
 
-            """)
+            """,(id,))
 
             return cur.fetchall()
-        
-    #to get the dataframe of data for export in csv/pdf/excel
+    
     @staticmethod
-    def get_export_dataframe():
-
+    def get_all_event():
+        conn = get_db()
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("""
+                        select title, id from events;
+                        """)
+            return cur.fetchall()
+    
+    @staticmethod
+    def get_event_home():
         conn = get_db()
 
-        query = """
-        SELECT
-            full_name AS "Name",
-            rollno AS "Roll Number",
-            batch AS "Batch",
-            branch AS "Branch",
-            email AS "Email"
-        FROM registrations
-        ORDER BY full_name;
-        """
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
 
-        return pd.read_sql(query, conn)
+            cur.execute("""
+            select *,
+            TO_CHAR(date, 'YYYY-MM-DD') || 'T' || TO_CHAR(time, 'HH24:MI:SS') AS timer_datetime,
+            To_Char(date, 'MON DD, YYYY') as formated_date
+            from events 
+            WHERE (date + time) >= (NOW() AT TIME ZONE 'Asia/Kolkata')
+            order by date limit 4;
+
+            """)
+            
+            return cur.fetchall()
+        
+    @staticmethod
+    def get_event_form(id):
+    
+        conn = get_db()
+
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+
+            cur.execute("""
+
+            SELECT title, id, date from events where id =%s
+
+            """,(id,))
+            
+            return cur.fetchone()
 
 
 
 # authenticator init
 oauth = OAuth(app)
-
-#table creation (check if exist)
-with app.app_context():
-    database.user_table()
-    database.registration_table()
 
 
 # google authenticator setup
@@ -278,10 +279,12 @@ google = oauth.register(
     }
 )
 
-#to prevent the user to axis unautroised page without login
+# CONFIG FUNCTION
+
+#to prevent the user to access unautroised page without login
 @app.before_request
 def require_login():    
-    allowed_routes = ["login","home","googlelogin","callback","logout","static"]
+    allowed_routes = ["login","home","googlelogin","callback","logout","static","events"]
 
     if request.endpoint in allowed_routes:
         return
@@ -289,16 +292,27 @@ def require_login():
     if not session.get("user"):
         return redirect(url_for("login"))
         # return redirect(url_for("login", next=request.path))
-print("hello world")
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+
+        if session["userdata"]["email"] not in os.getenv("Admin"):
+            return "Access Denied", 403
+
+        return f(*args, **kwargs)
+
+    return decorated_function
+
+
 
 # home page
 @app.route("/")
 def home():
-    event_date = "2026-08-20T10:00:00"
-    # f"{date}T{time}"
+    data = database.get_event_home()
     userdata = session.get("userdata",None)
-    return render_template("index.html", user = userdata, event_date = event_date )
-
+    return render_template("index.html", user = userdata ,event_data = data )
 
 
 # login page
@@ -307,7 +321,8 @@ def login():
     return render_template("login.html")
 
 
-#google login account window
+#google login := 
+
 #send to external website and then redirect to given callback website with data token in it
 @app.route("/googlelogin")
 def googlelogin():
@@ -316,7 +331,6 @@ def googlelogin():
         prompt="select_account"  
     )
     
-
 #data processing after the google login
 @app.route("/callback")
 def callback():
@@ -329,16 +343,67 @@ def callback():
     database.save_user(data) #save the data into the login user table
     return redirect(url_for("home"))
 
+@app.route("/events")
+def events():
 
+    conn = get_db()
+
+    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+
+        cur.execute("""
+            SELECT id, title, banner, date, time, description
+            FROM events
+            ORDER BY date ASC, time ASC
+        """)
+
+        event_data = cur.fetchall()
+
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+
+    for event in event_data:
+
+        event_datetime = datetime.combine(
+            event["date"],
+            event["time"]
+        ).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+
+        event["is_upcoming"] = event_datetime >= now
+
+        event["formated_date"] = event["date"].strftime("%d %b %Y")
+
+        event["formated_time"] = event["time"].strftime("%I:%M %p")
+
+    upcoming_count = sum(e["is_upcoming"] for e in event_data)
+    past_count = len(event_data) - upcoming_count
+
+    # Upcoming first, followed by completed events
+    event_data.sort(
+        key=lambda e: (
+            not e["is_upcoming"],
+            e["date"],
+            e["time"]
+        )
+    )
+
+    return render_template(
+        "events.html",
+        events=event_data,
+        upcoming_count=upcoming_count,
+        past_count=past_count,
+        user=session.get("userdata")
+    )
 #event registration form 
-@app.route("/registration")
-def eventform():
+@app.route("/registration/hack/<int:event_id>")
+def eventform(event_id):
     userdata = session.get("userdata")
-    registration = database.get_registration(userdata["email"]) #to making the already submitted data appear on it
+    event_data = database.get_event_form(event_id)
+    registration = database.get_registration(userdata["email"],event_id) #to making the already submitted data appear on it
     return render_template(
         "registration.html",
         user=userdata,
-        registration=registration
+        registration=registration,
+        event_data=event_data
+
     )   
 
 #post of the event form data and saving it to db
@@ -361,51 +426,96 @@ def formdata():
     }
     
     
-def admin_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
 
-        if session["userdata"]["email"] not in os.getenv("Admin"):
-            return "Access Denied", 403
-
-        return f(*args, **kwargs)
-
-    return decorated_function
-
-#for the admin panel
-
-@app.route("/admin/list")
-@admin_required
-def admin_list():
-    registrations = database.get_all_registrations()
-   
-    return render_template(
-        "adminlist.html",
-        registrations=registrations
-    )
-    
-    
 @app.route("/admin")
 @admin_required 
 def admin_home():
-    return render_template("admin.html")
+    eventdata = database.get_all_event()
+    return render_template("admin.html",event_data = eventdata)
 
 
-@app.route("/admin/team")
+@app.route("/admin/team/<int:id>")
 @admin_required
 def team_formation():
-    registrations = database.get_all_registrations()
-    return render_template(
-        "team_formation.html",
-        registrations=registrations
-    )
+    return "Under Production"
 
-# attendence list route
-@app.route("/admin/attendencelist")
+
+@app.route("/admin/attendencelist",methods= ["POST"])
 @admin_required
 def attendence_list():
-    return "under production"
+    data = request.get_json()
+    event_id = data.get("id")
+    data = database.attendencesheet(event_id)
+    event_data = database.get_event_form(event_id)
 
+    formatted_date = datetime.strptime(str(event_data['date']), "%Y-%m-%d").strftime("%d %b %Y")
+    UPLOAD_FOLDER = tempfile.mkdtemp()
+    context = {
+        "students": data,
+        "event": event_data['title'],
+        "date":formatted_date
+    }
+        
+    doc = DocxTemplate("template.docx")
+    doc.render(context)
+    output_path_docx = os.path.join(UPLOAD_FOLDER,"Attendence_list.docx")
+    output_path_pdf = os.path.join(UPLOAD_FOLDER,"Attendence_list.pdf")# adding the path of the temp folder with the report stored temporarly
+
+    doc.save(output_path_docx)
+    convert(output_path_docx, output_path_pdf)
+    
+    @after_this_request
+    def cleanup(response):
+        try:
+            shutil.rmtree(UPLOAD_FOLDER, ignore_errors=True)
+        except Exception as e:
+            print("Cleanup error:", e)
+        return response
+
+    return send_file(
+        output_path_pdf,    
+        as_attachment=True,
+        download_name="Attendence.pdf"
+    )
+
+
+@app.route("/admin/list/<int:id>")
+@admin_required
+def admin_list(id):
+    registrations = database.get_event_registrations(id)
+   
+    return render_template(
+        "adminlist.html",
+        registrations=registrations,
+        id = id
+    )
+    
+    
+@app.route("/admin/addevent",methods = ["GET","POST"])
+@admin_required
+def addevent():
+    if request.method == "POST":
+        data = {}
+        data['description'] = request.form.get("description")
+        data['time'] = request.form.get("time")
+        data['date'] = request.form.get("date")
+        banner = request.files.get("banner")
+        data['title']= request.form.get("title")
+        
+        # 1. Upload the banner to Cloudinary.
+        result = cloudinary.uploader.upload(banner,
+        folder="ideapad/events", #folder name
+        resource_type="image",
+        quality="auto"
+        )
+
+        data['banner'] = result["secure_url"]
+        database.addevent(data)
+        data['banner_public_id'] = result["public_id"]
+        
+        return redirect(url_for("admin_home"))
+    
+    return render_template("hostevent.html")
 
 # Logout Function
 @app.route("/logout")
@@ -413,6 +523,7 @@ def logout():
     if session.get("user"):
         session.clear()
     return redirect(url_for("home"))
+
 
 if __name__ == "__main__":      
     app.run(host="0.0.0.0", port=8080, debug=True)
